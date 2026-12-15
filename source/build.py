@@ -27,7 +27,7 @@ CREDIT_PORTRAITS = 'Aurianne Raucand'      # photographe des portraits de Marine
 EDITEUR = {
     'societe': 'SARL Thomas Bonnet Photographe',
     'siren': '888 368 065',
-    'adresse': '49800 Loire-Authion',      # adresse complète du siège à confirmer
+    'adresse': '25 rue Lenepveu, 49100 Angers',
     'email': '',                           # e-mail de contact à ajouter
     'directeur': 'Thomas Bonnet',
 }
