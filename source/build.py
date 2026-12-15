@@ -253,6 +253,11 @@ def transform(raw, dims, is_contact=False):
     else:
         body = re.sub(r'<a class="bt" href="#pdf"[^>]*>.*?</a>', '', body)
 
+    # 2 bis. le bandeau « Ils nous accompagnent » attend les logos des partenaires : caché d'ici là
+    body = re.sub(r'\s*<!-- PARTENAIRES[^>]*-->\s*<div class="pp"[^>]*>\s*<div[^>]*>\s*<div[^>]*>Ils nous accompagnent</div>.*?</div>\s*</div>\s*</div>',
+                  '', body, count=1, flags=re.S)
+    assert 'Logo partenaire' not in body, 'bandeau partenaires vide resté en place'
+
     # 3. le formulaire de contact : celui de Fotostudio
     if is_contact:
         body = re.sub(r'<form\b.*?</form>',
