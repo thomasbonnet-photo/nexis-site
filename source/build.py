@@ -32,6 +32,7 @@ EDITEUR = {
     'directeur': 'Thomas Bonnet',
 }
 AUJOURDHUI = date.today().isoformat()
+GOOGLE_VERIF = 'google3c4f1f964d3d877a.html'   # fichier de validation Google Search Console : ne pas supprimer
 
 PAGES = [  # fichier maquette, adresse, titre Google, description Google
     ('Accueil', '/', 'Formation photographe de mariage · Nexis Workshop',
@@ -438,6 +439,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page_html(title, desc, url, body, extra))
 
+    (OUT / GOOGLE_VERIF).write_text(f'google-site-verification: {GOOGLE_VERIF}')
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     urls = ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{AUJOURDHUI}</lastmod></url>\n' for _, u, _, _ in PAGES)
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
