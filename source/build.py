@@ -381,10 +381,11 @@ AddType image/webp .webp
 AddType font/woff2 .woff2
 
 RewriteEngine On
-# Toujours en https, sans www (le certificat se renouvelle via /.well-known)
+# Toujours en https, sur l'adresse principale seule (pas de www, pas d'adresse technique o2switch)
+# Le certificat se renouvelle via /.well-known, qui reste accessible.
 RewriteCond %%{REQUEST_URI} !^/\\.well-known/
 RewriteCond %%{HTTPS} off [OR]
-RewriteCond %%{HTTP_HOST} ^www\\. [NC]
+RewriteCond %%{HTTP_HOST} !^%(host_re)s$ [NC]
 RewriteRule ^ %(site)s%%{REQUEST_URI} [L,R=301]
 
 <IfModule mod_deflate.c>
@@ -436,7 +437,7 @@ def main():
     urls = ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{AUJOURDHUI}</lastmod></url>\n' for _, u, _, _ in PAGES)
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
-    (OUT / '.htaccess').write_text(HTACCESS % {'site': SITE})
+    (OUT / '.htaccess').write_text(HTACCESS % {'site': SITE, 'host_re': SITE.split('//')[1].replace('.', '\\.')})
     total = sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file())
     print(f'site/ fabriqué : {len(PAGES) + 3} pages, {total / 1e6:.1f} Mo')
 
