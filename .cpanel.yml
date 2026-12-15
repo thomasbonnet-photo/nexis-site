@@ -1,0 +1,8 @@
+---
+# Nexis Workshop · mise en ligne chez O2switch
+# cPanel › Git Version Control › Gérer › Pull or Deploy : « Update from Remote » puis « Deploy HEAD Commit ».
+# Copie le dossier site/ dans le dossier du domaine.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/both7533/nexisworkshop.fr/
+    - /bin/cp -R site/. $DEPLOYPATH

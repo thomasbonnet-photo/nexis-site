@@ -1,0 +1,26 @@
+# Nexis Workshop · la surveillance du site.
+# Toutes les heures, GitHub ouvre les pages de nexisworkshop.fr, une photo, le lien de rendez-vous,
+# le formulaire Fotostudio et vérifie le certificat. Si quelque chose ne va pas, la vérification
+# passe au rouge et GitHub envoie un mail.
+# À la main : onglet Actions › Surveillance du site › Run workflow.
+# La vérification automatique ne tourne que si la variable du dépôt EN_LIGNE vaut « oui »
+# (Settings › Secrets and variables › Actions › Variables), à régler le jour de la mise en ligne.
+name: Surveillance du site
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.EN_LIGNE == 'oui' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier nexisworkshop.fr
+        run: bash outils/surveiller.sh https://nexisworkshop.fr
