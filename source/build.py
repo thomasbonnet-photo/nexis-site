@@ -228,9 +228,9 @@ def jsonld():
                                  'addressLocality': 'Saint-Lambert-la-Potherie', 'postalCode': '49070', 'addressCountry': 'FR'}},
         'offers': [
             {'@type': 'Offer', 'name': 'Autofinancement', 'price': '2100', 'priceCurrency': 'EUR',
-             'availability': 'https://schema.org/LimitedAvailability', 'url': SITE + '/tarifs/'},
+             'availability': 'https://schema.org/LimitedAvailability', 'validFrom': '2026-12-15', 'url': SITE + '/tarifs/'},
             {'@type': 'Offer', 'name': 'Financement via Formax (CPF, OPCO, France Travail)', 'price': '2300', 'priceCurrency': 'EUR',
-             'availability': 'https://schema.org/LimitedAvailability', 'url': SITE + '/tarifs/'}],
+             'availability': 'https://schema.org/LimitedAvailability', 'validFrom': '2026-12-15', 'url': SITE + '/tarifs/'}],
         'organizer': {'@type': 'Organization', 'name': 'Nexis Workshop', 'url': SITE,
                       'sameAs': ['https://www.instagram.com/nexisworkshop/']},
         'performer': [{'@type': 'Person', 'name': 'Marine Mérieau', 'sameAs': ['https://www.instagram.com/marinemerieauphotographe/']},
