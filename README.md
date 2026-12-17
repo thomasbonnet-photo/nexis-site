@@ -21,7 +21,7 @@ Site statique : des pages HTML fabriquées par un script, sans WordPress ni base
 1. Modifier la page dans le canvas, ou demander à Claude.
 2. Remplacer le fichier dans `source/maquette/`, puis lancer `python3 source/build.py` (Python 3 et Pillow).
 3. Enregistrer et pousser sur GitHub.
-4. Mettre en ligne : cPanel › Git Version Control › Gérer › Pull or Deploy › « Update from Remote » puis « Deploy HEAD Commit ».
+4. Mise en ligne : automatique. Toutes les 10 minutes, une tâche Cron chez O2switch (cPanel › Tâches Cron) récupère la branche `main` et copie `site/` dans le dossier du domaine si elle a changé. Chaque mise en ligne est notée dans `/home/both7533/nexis-deploiement.log`, et `https://nexisworkshop.fr/version.txt` donne la date de la version en ligne. Pour publier tout de suite : cPanel › Git Version Control › Gérer › Pull or Deploy › « Update from Remote » puis « Deploy HEAD Commit ».
 
 Les réglages (nom de domaine, lien de rendez-vous, formulaire Fotostudio, PDF du programme, mentions légales) sont en haut de `source/build.py`.
 
