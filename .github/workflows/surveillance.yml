@@ -1,8 +1,8 @@
 # Nexis Workshop · la surveillance du site.
 # Toutes les heures, GitHub ouvre les pages de nexisworkshop.fr, une photo, le lien de rendez-vous,
-# le formulaire Fotostudio et vérifie le certificat. Si quelque chose ne va pas, elle revérifie une minute
-# plus tard : une coupure de quelques secondes chez l'hébergeur ne déclenche pas d'alerte. Si ça rate encore,
-# la vérification passe au rouge et GitHub envoie un mail.
+# le formulaire Fotostudio et vérifie le certificat. Si quelque chose ne va pas, elle revérifie après 1, 2, 3
+# puis 4 minutes : une coupure de quelques minutes chez l'hébergeur ne déclenche pas d'alerte. Si le site ne
+# répond toujours pas au bout d'une dizaine de minutes, la vérification passe au rouge et GitHub envoie un mail.
 # À la main : onglet Actions › Surveillance du site › Run workflow.
 # La vérification automatique ne tourne que si la variable du dépôt EN_LIGNE vaut « oui »
 # (Settings › Secrets and variables › Actions › Variables), à régler le jour de la mise en ligne.
@@ -20,13 +20,18 @@ jobs:
   verifier:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.EN_LIGNE == 'oui' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Vérifier nexisworkshop.fr
         run: |
-          if bash outils/surveiller.sh https://nexisworkshop.fr; then exit 0; fi
-          echo
-          echo "Première vérification ratée : nouvel essai dans 60 secondes."
-          sleep 60
-          bash outils/surveiller.sh https://nexisworkshop.fr
+          for attente in 0 60 120 180 240; do
+            if [ "$attente" -gt 0 ]; then
+              echo
+              echo "Échec : nouvel essai dans $attente secondes."
+              sleep "$attente"
+            fi
+            if bash outils/surveiller.sh https://nexisworkshop.fr; then exit 0; fi
+            echo "Page renvoyée par le serveur : $(curl -s -m 15 https://nexisworkshop.fr/ | grep -o -i '<title>[^<]*' | head -1)"
+          done
+          exit 1

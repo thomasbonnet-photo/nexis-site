@@ -11,7 +11,7 @@ Lit   source/maquette/*.dc.html  (les pages exportées du canvas « Nexis · Sit
 Aucune dépendance hors Python 3 et Pillow (pip install pillow).
 """
 import html, json, re, shutil
-from datetime import date
+from datetime import datetime, date
 from pathlib import Path
 from PIL import Image
 
@@ -439,6 +439,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page_html(title, desc, url, body, extra))
 
+    (OUT / 'version.txt').write_text(datetime.now().strftime('%Y-%m-%d %H:%M') + '\n')   # date de la version en ligne
     (OUT / GOOGLE_VERIF).write_text(f'google-site-verification: {GOOGLE_VERIF}')
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     urls = ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{AUJOURDHUI}</lastmod></url>\n' for _, u, _, _ in PAGES)
