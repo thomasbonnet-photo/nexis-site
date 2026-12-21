@@ -29,4 +29,6 @@ Les réglages (nom de domaine, lien de rendez-vous, formulaire Fotostudio, PDF d
 
 Toutes les heures, GitHub ouvre les pages du site, une photo, le lien de rendez-vous et le formulaire Fotostudio, et vérifie le certificat https. Si quelque chose ne va pas, la vérification passe au rouge et GitHub envoie un mail. Elle ne tourne que si la variable `EN_LIGNE` du dépôt vaut `oui`.
 
+Le test de sécurité d’o2switch (la page « Test de sécurité / Security check », la protection anti-robots de l’hébergeur) arrête parfois le robot de GitHub : toutes les pages répondent alors 503. Ce n’est pas une panne du site. La vérification le reconnaît (code 3 de `outils/surveiller.sh`), reste verte avec un avertissement, et ne prévient qu’à la 2e vérification bloquée d’affilée, soit environ une heure sans pouvoir vérifier le site. Le compteur (`.blocages`) est gardé d’une vérification à l’autre dans le cache de GitHub.
+
 Sur un dépôt public, GitHub suspend les vérifications automatiques après 60 jours sans modification : une mise à jour par mois suffit à les garder actives.

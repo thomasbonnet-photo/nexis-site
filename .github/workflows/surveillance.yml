@@ -3,6 +3,9 @@
 # le formulaire Fotostudio et vérifie le certificat. Si quelque chose ne va pas, elle revérifie après 1, 2, 3
 # puis 4 minutes : une coupure de quelques minutes chez l'hébergeur ne déclenche pas d'alerte. Si le site ne
 # répond toujours pas au bout d'une dizaine de minutes, la vérification passe au rouge et GitHub envoie un mail.
+# Le test de sécurité d'o2switch (anti-robots) arrête parfois le robot de GitHub : ce n'est pas une panne.
+# On compte alors les vérifications bloquées d'affilée (fichier .blocages, gardé dans le cache de GitHub)
+# et on ne prévient qu'à la 2e, soit environ une heure sans pouvoir vérifier le site.
 # À la main : onglet Actions › Surveillance du site › Run workflow.
 # La vérification automatique ne tourne que si la variable du dépôt EN_LIGNE vaut « oui »
 # (Settings › Secrets and variables › Actions › Variables), à régler le jour de la mise en ligne.
@@ -23,15 +26,42 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Reprendre le compteur des blocages
+        uses: actions/cache/restore@v4
+        with:
+          path: .blocages
+          key: blocages-${{ github.run_id }}
+          restore-keys: blocages-
       - name: Vérifier nexisworkshop.fr
         run: |
+          set +e
+          SEUIL=2
+          avant=$(cat .blocages 2>/dev/null || echo 0)
+          r=1
           for attente in 0 60 120 180 240; do
             if [ "$attente" -gt 0 ]; then
               echo
               echo "Échec : nouvel essai dans $attente secondes."
               sleep "$attente"
             fi
-            if bash outils/surveiller.sh https://nexisworkshop.fr; then exit 0; fi
+            bash outils/surveiller.sh https://nexisworkshop.fr; r=$?
+            if [ "$r" -eq 0 ] || [ "$r" -eq 3 ]; then break; fi
             echo "Page renvoyée par le serveur : $(curl -s -m 15 https://nexisworkshop.fr/ | grep -o -i '<title>[^<]*' | head -1)"
           done
-          exit 1
+          if [ "$r" -eq 3 ]; then
+            n=$((avant + 1)); echo "$n" > .blocages
+            if [ "$n" -ge "$SEUIL" ]; then
+              echo "::error::Le test de sécurité d'o2switch a bloqué $n vérifications d'affilée (une par heure) : regarder le site à la main."
+              exit 1
+            fi
+            echo "::warning::Arrêté par le test de sécurité d'o2switch ($n sur $SEUIL avant d'alerter) : pas une panne du site."
+            exit 0
+          fi
+          echo 0 > .blocages
+          exit "$r"
+      - name: Garder le compteur des blocages
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .blocages
+          key: blocages-${{ github.run_id }}
